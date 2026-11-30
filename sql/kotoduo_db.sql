@@ -144,7 +144,7 @@ INSERT INTO roles (id_rol, codigo_rol, nombre_rol, descripcion) VALUES
 (4, 'OPERARIO_BOR', 'Operario Bordado', 'Ejecución de etapas de bordado industrial'),
 (5, 'VENDEDOR', 'Vendedor / Atención Cliente', 'Ingreso de órdenes y consulta de estado para clientes');
 
-INSERT INTO usuarios (id_usuario, nombre_completo, email, password_hash, id_rol, area_asignada) VALUES
+INSERT INTO usuarios (id_usuario, nombre_completo, email, password_hash, id_rol, area_asignada) VALUES -- <--- Los nombres, correos y usuarios son momentaneos (ficticios) sin revelar credenciales reales en el repositorio público. -Bryan
 (1, 'René López (Admin)', 'rene@kotoduo.cl', '$2y$12$8K1p/a0dL1LXMIgoEDFrwOfMQ1/w.H4wG.6N2jJ2p.x6L/6x6L6x6', 1, 'TODAS'),
 (2, 'Bianca (Diseño)', 'bianca@kotoduo.cl', '$2y$12$8K1p/a0dL1LXMIgoEDFrwOfMQ1/w.H4wG.6N2jJ2p.x6L/6x6L6x6', 2, 'DISENO'),
 (3, 'Operario Sublimación 1', 'sublimacion@kotoduo.cl', '$2y$12$8K1p/a0dL1LXMIgoEDFrwOfMQ1/w.H4wG.6N2jJ2p.x6L/6x6L6x6', 3, 'SUBLIMACION'),
