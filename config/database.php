@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-define('DB_HOST', getenv('KOTO_DB_HOST') ?: '127.0.0.1');
+define('DB_HOST', getenv('KOTO_DB_HOST') ?: '127.0.0.1');    // <---Esta es la conexión de la bd pero en su versión local, no se subió el database.php de la demostración cloud ya que contiene credenciales sensibles. -Bryan
 define('DB_NAME', getenv('KOTO_DB_NAME') ?: 'kotoduo_taller');
 define('DB_USER', getenv('KOTO_DB_USER') ?: 'root');
 define('DB_PASS', getenv('KOTO_DB_PASS') ?: '');
