@@ -1,6 +1,6 @@
 # Sistema Web de Gestión y Trazabilidad Productiva – Caso Kotoduo (ES3)
 
-## 1. Estructura del Proyecto (Entregable Bryan Rivas)
+## 1. Estructura del Proyecto
 ```text
 kotoduo_es3/
 ├── .htaccess               # Protección contra listado de directorios y acceso a archivos .sql
