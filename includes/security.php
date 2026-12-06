@@ -108,3 +108,29 @@ function registrarAuditoria(?int $idUsuario, string $accion, string $entidad, ?s
         // Evitar que un fallo de log interrumpa la respuesta principal
     }
 }
+
+function validateStrictText(mixed $raw, int $maxLen = 120, string $fieldLabel = 'texto'): array {
+    if (!is_string($raw)) {
+        return ['ok' => false, 'error' => "El campo {$fieldLabel} no es válido."];
+    }
+
+    // Elimina caracteres invisibles comunes (incluye Hangul Filler U+3164 y zero-width)
+    $clean = preg_replace('/[\x{200B}-\x{200D}\x{FEFF}\x{3164}\x{115F}\x{1160}\x{17B4}\x{17B5}\x{2800}]/u', '', $raw) ?? '';
+    // Colapsa espacios múltiples y recorta extremos
+    $clean = preg_replace('/\s+/u', ' ', trim($clean)) ?? '';
+
+    if ($clean === '') {
+        return ['ok' => false, 'error' => "El campo {$fieldLabel} no puede estar vacío ni contener solo espacios o emojis."];
+    }
+
+    if (mb_strlen($clean, 'UTF-8') > $maxLen) {
+        return ['ok' => false, 'error' => "El campo {$fieldLabel} excede el máximo de {$maxLen} caracteres."];
+    }
+
+    // Lista blanca: letras (incluye tildes y ñ), números, espacios simples, guion, punto y slash
+    if (!preg_match('/^[\p{L}\p{N}\s\.\-\/]+$/u', $clean)) {
+        return ['ok' => false, 'error' => "El campo {$fieldLabel} contiene emojis o símbolos no permitidos."];
+    }
+
+    return ['ok' => true, 'value' => $clean];
+}

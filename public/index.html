@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; }
+        body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
         .badge-pulse { animation: pulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
         @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
         .touch-btn { min-height: 48px; touch-action: manipulation; }
@@ -198,41 +198,41 @@
         </section>
     </main>
 
-    <!-- MODAL NUEVA OT -->
-    <div id="modalNuevaOt" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
-            <div class="bg-blue-600 px-5 py-4 text-white flex items-center justify-between font-bold text-sm">
-                <span>Crear Nueva Orden de Trabajo</span>
-                <button onclick="closeModal('modalNuevaOt')"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <form onsubmit="handleCreateOt(event)" class="p-5 flex flex-col gap-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Producto / Trabajo *</label>
-                    <input type="text" id="newOtProducto" required placeholder="Ej: 40 Poleras Corporativas Bordadas" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5">
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Área</label>
-                        <select id="newOtArea" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5">
-                            <option value="SUBLIMACION">Sublimación</option>
-                            <option value="BORDADO">Bordado</option>
-                            <option value="LETREROS">Letreros</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Plantilla Ruta</label>
-                        <select id="newOtPlantilla" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5">
-                            <option value="1">Ruta Sublimación</option>
-                            <option value="2">Ruta Bordado</option>
-                            <option value="3">Ruta Letreros</option>
-                            <option value="">Sin Ruta (Contingencia)</option>
-                        </select>
-                    </div>
-                </div>
-                <button type="submit" class="touch-btn w-full bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs mt-2">Registrar Orden en Base de Datos</button>
-            </form>
+ <!-- MODAL NUEVA OT -->
+<div id="modalNuevaOt" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+        <div class="bg-blue-600 px-5 py-4 text-white flex items-center justify-between font-bold text-sm">
+            <span>Crear Nueva Orden de Trabajo</span>
+            <button type="button" onclick="closeModal('modalNuevaOt')"><i class="fa-solid fa-xmark"></i></button>
         </div>
+        <form onsubmit="handleCreateOt(event)" class="p-5 flex flex-col gap-3">
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Producto / Trabajo * <span class="text-slate-400 font-normal">(máx. 100 caracteres)</span></label>
+                <input type="text" id="newOtProducto" required maxlength="100" placeholder="Ej: 40 Poleras Corporativas Bordadas" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Área</label>
+                    <select id="newOtArea" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5">
+                        <option value="SUBLIMACION">Sublimación</option>
+                        <option value="BORDADO">Bordado</option>
+                        <option value="LETREROS">Letreros</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Plantilla Ruta</label>
+                    <select id="newOtPlantilla" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5">
+                        <option value="1">Ruta Sublimación</option>
+                        <option value="2">Ruta Bordado</option>
+                        <option value="3">Ruta Letreros</option>
+                        <option value="">Sin Ruta (Contingencia)</option>
+                    </select>
+                </div>
+            </div>
+            <button id="btnCreateOt" type="submit" class="touch-btn w-full bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs mt-2 disabled:opacity-60 disabled:cursor-not-allowed">Registrar Orden en Base de Datos</button>
+        </form>
     </div>
+</div>
 
     <!-- MODAL INSUMO -->
     <div id="modalInsumo" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 hidden">
@@ -414,13 +414,13 @@
                 btnHtml = `<button onclick="advanceStage(${o.id_orden})" class="touch-btn w-full ${color} text-white font-bold text-xs rounded-lg py-2">${label}</button>`;
             }
 
-            div.className = `${border} rounded-xl p-4 shadow-sm border flex flex-col gap-2`;
+            div.className = `${border} rounded-xl p-4 shadow-sm border flex flex-col gap-2 min-w-0`;
             div.innerHTML = `
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2 min-w-0">
                     <span class="font-mono font-extrabold text-xs bg-slate-100 px-2 py-0.5 rounded">${escapeHtml(o.codigo_ot)}</span>
                     <div class="flex items-center gap-1">${badge}<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200">${escapeHtml(o.area)}</span></div>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <h4 class="font-extrabold text-xs text-slate-800">${escapeHtml(o.producto_descripcion)}</h4>
                     <p class="text-[11px] text-slate-500">Cliente: ${escapeHtml(o.cliente_nombre)}</p>
                     <p class="text-[11px] text-slate-500">Etapa: <strong>${escapeHtml(o.etapa_actual || o.estado_global)}</strong></p>
@@ -452,22 +452,48 @@
             loadOrders();
         }
 
-        async function handleCreateOt(e) {
-            e.preventDefault();
-            const res = await fetch('../api/ordenes.php?action=create', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
-                body: JSON.stringify({
-                    producto_descripcion: document.getElementById('newOtProducto').value,
-                    area: document.getElementById('newOtArea').value,
-                    id_plantilla: document.getElementById('newOtPlantilla').value
-                })
-            });
-            const data = await res.json();
-            closeModal('modalNuevaOt');
-            showToast(data.ok ? `Orden ${data.codigo_ot} creada` : data.error);
+let isCreatingOt = false;
+
+async function handleCreateOt(e) {
+    e.preventDefault();
+    if (isCreatingOt) return;
+
+    const btn = document.getElementById('btnCreateOt');
+    const originalText = btn ? btn.textContent : '';
+    isCreatingOt = true;
+
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Registrando...';
+    }
+
+    try {
+        const res = await fetch('../api/ordenes.php?action=create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+            body: JSON.stringify({
+                producto_descripcion: document.getElementById('newOtProducto').value,
+                area: document.getElementById('newOtArea').value,
+                id_plantilla: document.getElementById('newOtPlantilla').value
+            })
+        });
+        const data = await res.json();
+        closeModal('modalNuevaOt');
+        showToast(data.ok ? `Orden ${data.codigo_ot} creada` : data.error);
+        if (data.ok) {
+            document.getElementById('newOtProducto').value = '';
             loadOrders();
         }
+    } catch (err) {
+        showToast('Error de conexión al crear la orden.');
+    } finally {
+        isCreatingOt = false;
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = originalText || 'Registrar Orden en Base de Datos';
+        }
+    }
+}
 
         async function handleInsumoSubmit(e) {
             e.preventDefault();

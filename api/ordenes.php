@@ -60,18 +60,47 @@ if ($method === 'POST' && $action === 'create') {
     verifyCsrfToken();
 
     $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
-    $producto = trim($input['producto_descripcion'] ?? '');
+    $rawProducto = $input['producto_descripcion'] ?? '';
     $area = $input['area'] ?? '';
     $prioridad = $input['prioridad'] ?? 'NORMAL';
     $idCliente = (int)($input['id_cliente'] ?? 1);
     $idPlantilla = !empty($input['id_plantilla']) ? (int)$input['id_plantilla'] : null;
 
-    if ($producto === '' || !in_array($area, ['SUBLIMACION', 'BORDADO', 'LETREROS'], true)) {
-        jsonResponse(['ok' => false, 'error' => 'Datos de orden incompletos o área inválida.'], 400);
+    if (!in_array($area, ['SUBLIMACION', 'BORDADO', 'LETREROS'], true)) {
+        jsonResponse(['ok' => false, 'error' => 'Área inválida.'], 400);
     }
+
+    $valProducto = validateStrictText($rawProducto, 100, 'descripción del producto');
+    if (!$valProducto['ok']) {
+        jsonResponse(['ok' => false, 'error' => $valProducto['error']], 400);
+    }
+    $producto = $valProducto['value'];
 
     $pdo->beginTransaction();
     try {
+        // Evitar duplicados inmediatos del mismo usuario con igual cliente, área y descripción
+        $dupStmt = $pdo->prepare(
+            "SELECT id_orden, codigo_ot, id_vendedor, id_cliente, area, producto_descripcion
+             FROM ordenes_trabajo
+             ORDER BY id_orden DESC LIMIT 1"
+        );
+        $dupStmt->execute();
+        $ultimaOrden = $dupStmt->fetch();
+
+        if (
+            $ultimaOrden &&
+            (int)$ultimaOrden['id_vendedor'] === (int)$user['id_usuario'] &&
+            (int)$ultimaOrden['id_cliente'] === $idCliente &&
+            $ultimaOrden['area'] === $area &&
+            $ultimaOrden['producto_descripcion'] === $producto
+        ) {
+            $pdo->rollBack();
+            jsonResponse([
+                'ok' => false,
+                'error' => "Posible orden duplicada detectada (coincide con {$ultimaOrden['codigo_ot']})."
+            ], 409);
+        }
+
         $nextNum = (int)$pdo->query("SELECT COALESCE(MAX(id_orden), 100) + 1 FROM ordenes_trabajo")->fetchColumn();
         $codigoOt = 'ORD-' . (100 + $nextNum);
 
