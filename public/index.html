@@ -1,421 +1,904 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Kotoduo - Sistema de Taller y Trazabilidad (ES3)</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <style>
-        body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
-        .badge-pulse { animation: pulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
-        .touch-btn { min-height: 48px; touch-action: manipulation; }
+      body {
+        font-family: "Inter", sans-serif;
+        overflow-x: hidden;
+      }
+      .badge-pulse {
+        animation: pulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.45;
+        }
+      }
+      .touch-btn {
+        min-height: 48px;
+        touch-action: manipulation;
+      }
     </style>
-</head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
-
+  </head>
+  <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
     <!-- PANTALLA DE LOGIN SEGURO (BCRYPT + SESIÓN PHP) -->
-    <div id="loginScreen" class="fixed inset-0 bg-slate-900 z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 flex flex-col gap-5">
-            <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
-                <div class="w-12 h-12 bg-red-600 rounded-xl flex items-center justify-center font-extrabold text-2xl text-white shadow">K</div>
-                <div>
-                    <h1 class="font-extrabold text-xl text-slate-900">KOTODUO TALLER</h1>
-                    <p class="text-xs text-slate-500">Acceso Controlado por Roles (RBAC)</p>
-                </div>
-            </div>
-
-            <form onsubmit="handleLogin(event)" class="flex flex-col gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Usuario / Perfil de Prueba</label>
-                    <select id="loginPreset" onchange="applyPreset(this.value)" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5 font-semibold text-slate-700">
-                        <option value="rene@kotoduo.cl">René López — Supervisor / Admin (rene@kotoduo.cl)</option>
-                        <option value="bianca@kotoduo.cl">Bianca — Coordinadora Diseño (bianca@kotoduo.cl)</option>
-                        <option value="sublimacion@kotoduo.cl">Operario Sublimación (sublimacion@kotoduo.cl)</option>
-                        <option value="bordado@kotoduo.cl">Operario Bordado (bordado@kotoduo.cl)</option>
-                        <option value="ventas@kotoduo.cl">Vendedor Comercial (ventas@kotoduo.cl)</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Correo Electrónico</label>
-                    <input type="email" id="loginEmail" value="rene@kotoduo.cl" required class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Contraseña</label>
-                    <input type="password" id="loginPass" value="Kotoduo2026!" required class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5">
-                </div>
-                <div id="loginError" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs p-2.5 rounded-lg font-semibold"></div>
-                <button type="submit" class="touch-btn w-full bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-sm shadow-lg flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-lock"></i>
-                    <span>Iniciar Sesión Segura</span>
-                </button>
-            </form>
-            <p class="text-[11px] text-slate-400 text-center">Autenticación protegida con Bcrypt, CSRF Token y bloqueo por fuerza bruta.</p>
+    <div
+      id="loginScreen"
+      class="fixed inset-0 bg-slate-900 z-50 flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 flex flex-col gap-5"
+      >
+        <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+          <div
+            class="w-12 h-12 bg-red-600 rounded-xl flex items-center justify-center font-extrabold text-2xl text-white shadow"
+          >
+            K
+          </div>
+          <div>
+            <h1 class="font-extrabold text-xl text-slate-900">
+              KOTODUO TALLER
+            </h1>
+            <p class="text-xs text-slate-500">
+              Acceso Controlado por Roles (RBAC)
+            </p>
+          </div>
         </div>
+
+        <form onsubmit="handleLogin(event)" class="flex flex-col gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1"
+              >Usuario / Perfil de Prueba</label
+            >
+            <select
+              id="loginPreset"
+              onchange="applyPreset(this.value)"
+              class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5 font-semibold text-slate-700"
+            >
+              <option value="rene@kotoduo.cl">
+                René López — Supervisor / Admin (rene@kotoduo.cl)
+              </option>
+              <option value="bianca@kotoduo.cl">
+                Bianca — Coordinadora Diseño (bianca@kotoduo.cl)
+              </option>
+              <option value="sublimacion@kotoduo.cl">
+                Operario Sublimación (sublimacion@kotoduo.cl)
+              </option>
+              <option value="bordado@kotoduo.cl">
+                Operario Bordado (bordado@kotoduo.cl)
+              </option>
+              <option value="ventas@kotoduo.cl">
+                Vendedor Comercial (ventas@kotoduo.cl)
+              </option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1"
+              >Correo Electrónico</label
+            >
+            <input
+              type="email"
+              id="loginEmail"
+              value="rene@kotoduo.cl"
+              required
+              class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1"
+              >Contraseña</label
+            >
+            <input
+              type="password"
+              id="loginPass"
+              value="Kotoduo2026!"
+              required
+              class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5"
+            />
+          </div>
+          <div
+            id="loginError"
+            class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs p-2.5 rounded-lg font-semibold"
+          ></div>
+          <button
+            type="submit"
+            class="touch-btn w-full bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-sm shadow-lg flex items-center justify-center gap-2"
+          >
+            <i class="fa-solid fa-lock"></i>
+            <span>Iniciar Sesión Segura</span>
+          </button>
+        </form>
+        <p class="text-[11px] text-slate-400 text-center">
+          Autenticación protegida con Bcrypt, CSRF Token y bloqueo por fuerza
+          bruta.
+        </p>
+      </div>
     </div>
 
     <!-- HEADER PRINCIPAL -->
     <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center font-extrabold text-xl text-white shadow">K</div>
-                <div>
-                    <h1 class="font-bold text-lg leading-tight tracking-wide">KOTODUO</h1>
-                    <p class="text-xs text-slate-400">Sistema Trazabilidad & Taller — ES3</p>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <button id="btnNuevaOt" onclick="openModal('modalNuevaOt')" class="touch-btn bg-blue-600 hover:bg-blue-700 text-white text-xs md:text-sm font-bold px-3 py-2 rounded-lg shadow flex items-center gap-2 transition">
-                    <i class="fa-solid fa-plus"></i>
-                    <span>Nueva OT</span>
-                </button>
-                <button id="btnAlertarInsumo" onclick="openModal('modalInsumo')" class="touch-btn bg-amber-600 hover:bg-amber-700 text-white text-xs md:text-sm font-bold px-3 py-2 rounded-lg shadow flex items-center gap-2 transition">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                    <span>Alertar Insumo</span>
-                </button>
-                <div class="h-6 w-px bg-slate-700 hidden sm:block"></div>
-                <div class="text-right text-xs hidden md:block">
-                    <div id="userInfoName" class="font-bold text-slate-200">-</div>
-                    <div id="userInfoRole" class="text-emerald-400 text-[10px] font-semibold">-</div>
-                </div>
-                <button onclick="handleLogout()" title="Cerrar Sesión" class="touch-btn bg-slate-800 hover:bg-rose-700 text-slate-200 px-3 py-2 rounded-lg text-xs font-bold transition">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                </button>
-            </div>
+      <div
+        class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center font-extrabold text-xl text-white shadow"
+          >
+            K
+          </div>
+          <div>
+            <h1 class="font-bold text-lg leading-tight tracking-wide">
+              KOTODUO
+            </h1>
+            <p class="text-xs text-slate-400">
+              Sistema Trazabilidad & Taller — ES3
+            </p>
+          </div>
         </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="btnNuevaOt"
+            onclick="openModal('modalNuevaOt')"
+            class="touch-btn bg-blue-600 hover:bg-blue-700 text-white text-xs md:text-sm font-bold px-3 py-2 rounded-lg shadow flex items-center gap-2 transition"
+          >
+            <i class="fa-solid fa-plus"></i>
+            <span>Nueva OT</span>
+          </button>
+          <button
+            id="btnAlertarInsumo"
+            onclick="openModal('modalInsumo')"
+            class="touch-btn bg-amber-600 hover:bg-amber-700 text-white text-xs md:text-sm font-bold px-3 py-2 rounded-lg shadow flex items-center gap-2 transition"
+          >
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>Alertar Insumo</span>
+          </button>
+          <div class="h-6 w-px bg-slate-700 hidden sm:block"></div>
+          <div class="text-right text-xs hidden md:block">
+            <div id="userInfoName" class="font-bold text-slate-200">-</div>
+            <div
+              id="userInfoRole"
+              class="text-emerald-400 text-[10px] font-semibold"
+            >
+              -
+            </div>
+          </div>
+          <button
+            onclick="handleLogout()"
+            title="Cerrar Sesión"
+            class="touch-btn bg-slate-800 hover:bg-rose-700 text-slate-200 px-3 py-2 rounded-lg text-xs font-bold transition"
+          >
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
     </header>
 
     <!-- CONTENIDO PRINCIPAL -->
     <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-1 flex flex-col gap-6">
-        <!-- MÉTRICAS -->
-        <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-                <div>
-                    <div class="text-xs font-medium text-slate-500">Órdenes Activas</div>
-                    <div id="cntActivas" class="text-2xl font-bold text-slate-800">0</div>
-                </div>
-                <div class="w-9 h-9 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center"><i class="fa-solid fa-list-check"></i></div>
+      <!-- MÉTRICAS -->
+      <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div
+          class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between"
+        >
+          <div>
+            <div class="text-xs font-medium text-slate-500">
+              Órdenes Activas
             </div>
-            <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-                <div>
-                    <div class="text-xs font-medium text-slate-500">Diseños Pendientes</div>
-                    <div id="cntDiseno" class="text-2xl font-bold text-amber-600">0</div>
-                </div>
-                <div class="w-9 h-9 bg-amber-50 text-amber-600 rounded-lg flex items-center justify-center"><i class="fa-solid fa-pen-ruler"></i></div>
+            <div id="cntActivas" class="text-2xl font-bold text-slate-800">
+              0
             </div>
-            <div class="bg-white p-3.5 rounded-xl border border-rose-200 bg-rose-50/40 shadow-sm flex items-center justify-between">
-                <div>
-                    <div class="text-xs font-semibold text-rose-600">Detenidas / Alerta</div>
-                    <div id="cntDetenidas" class="text-2xl font-bold text-rose-700">0</div>
-                </div>
-                <div class="w-9 h-9 bg-rose-100 text-rose-600 rounded-lg flex items-center justify-center"><i class="fa-solid fa-clock-rotate-left"></i></div>
+          </div>
+          <div
+            class="w-9 h-9 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center"
+          >
+            <i class="fa-solid fa-list-check"></i>
+          </div>
+        </div>
+        <div
+          class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between"
+        >
+          <div>
+            <div class="text-xs font-medium text-slate-500">
+              Diseños Pendientes
             </div>
-            <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-                <div>
-                    <div class="text-xs font-medium text-slate-500">Completadas</div>
-                    <div id="cntCompletadas" class="text-2xl font-bold text-emerald-600">0</div>
-                </div>
-                <div class="w-9 h-9 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center"><i class="fa-solid fa-circle-check"></i></div>
+            <div id="cntDiseno" class="text-2xl font-bold text-amber-600">
+              0
             </div>
-        </section>
+          </div>
+          <div
+            class="w-9 h-9 bg-amber-50 text-amber-600 rounded-lg flex items-center justify-center"
+          >
+            <i class="fa-solid fa-pen-ruler"></i>
+          </div>
+        </div>
+        <div
+          class="bg-white p-3.5 rounded-xl border border-rose-200 bg-rose-50/40 shadow-sm flex items-center justify-between"
+        >
+          <div>
+            <div class="text-xs font-semibold text-rose-600">
+              Detenidas / Alerta
+            </div>
+            <div id="cntDetenidas" class="text-2xl font-bold text-rose-700">
+              0
+            </div>
+          </div>
+          <div
+            class="w-9 h-9 bg-rose-100 text-rose-600 rounded-lg flex items-center justify-center"
+          >
+            <i class="fa-solid fa-clock-rotate-left"></i>
+          </div>
+        </div>
+        <div
+          class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between"
+        >
+          <div>
+            <div class="text-xs font-medium text-slate-500">Completadas</div>
+            <div
+              id="cntCompletadas"
+              class="text-2xl font-bold text-emerald-600"
+            >
+              0
+            </div>
+          </div>
+          <div
+            class="w-9 h-9 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center"
+          >
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+        </div>
+      </section>
 
-        <!-- FILTROS -->
-        <section class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
-            <div class="flex items-center gap-2 w-full md:w-auto overflow-x-auto">
-                <span class="text-xs font-bold text-slate-500 uppercase">Área:</span>
-                <button onclick="filterArea('TODAS')" class="btn-area px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-white">Todas</button>
-                <button onclick="filterArea('SUBLIMACION')" class="btn-area px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-600">Sublimación</button>
-                <button onclick="filterArea('BORDADO')" class="btn-area px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-600">Bordado</button>
-                <button onclick="filterArea('LETREROS')" class="btn-area px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-600">Letreros</button>
-            </div>
-            <div class="relative w-full md:w-72">
-                <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-xs text-slate-400"></i>
-                <input type="text" id="searchInput" onkeyup="loadOrders()" placeholder="Buscar por código OT, cliente o producto..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg">
-            </div>
-        </section>
+      <!-- FILTROS -->
+      <section
+        class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3"
+      >
+        <div class="flex items-center gap-2 w-full md:w-auto overflow-x-auto">
+          <span class="text-xs font-bold text-slate-500 uppercase">Área:</span>
+          <button
+            onclick="filterArea('TODAS')"
+            class="btn-area px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-white"
+          >
+            Todas
+          </button>
+          <button
+            onclick="filterArea('SUBLIMACION')"
+            class="btn-area px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-600"
+          >
+            Sublimación
+          </button>
+          <button
+            onclick="filterArea('BORDADO')"
+            class="btn-area px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-600"
+          >
+            Bordado
+          </button>
+          <button
+            onclick="filterArea('LETREROS')"
+            class="btn-area px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-600"
+          >
+            Letreros
+          </button>
+        </div>
+        <div class="relative w-full md:w-72">
+          <i
+            class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-xs text-slate-400"
+          ></i>
+          <input
+            type="text"
+            id="searchInput"
+            onkeyup="loadOrders()"
+            placeholder="Buscar por código OT, cliente o producto..."
+            class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg"
+          />
+        </div>
 
-        <!-- KANBAN -->
-        <section class="grid grid-cols-1 md:grid-cols-4 gap-4 items-start">
-            <div class="bg-slate-200/70 p-3 rounded-xl border border-slate-300/60 flex flex-col gap-3 min-h-[380px]">
-                <div class="flex items-center justify-between px-1">
-                    <h3 class="font-bold text-xs uppercase text-slate-700 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Por Iniciar</h3>
-                    <span id="badge-POR_INICIAR" class="text-xs font-extrabold bg-slate-300 text-slate-700 px-2 py-0.5 rounded-full">0</span>
-                </div>
-                <div id="col-POR_INICIAR" class="flex flex-col gap-3"></div>
-            </div>
+        <button
+          type="button"
+          id="btnToggleEntregadas"
+          onclick="toggleOcultarEntregadas()"
+          class="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 flex items-center gap-1.5 transition shrink-0"
+        >
+          <i id="iconEntregadas" class="fa-regular fa-eye-slash"></i>
+          <span id="txtEntregadas">Ocultar entregadas</span>
+        </button>
+      </section>
 
-            <div class="bg-amber-50/70 p-3 rounded-xl border border-amber-200/80 flex flex-col gap-3 min-h-[380px]">
-                <div class="flex items-center justify-between px-1">
-                    <h3 class="font-bold text-xs uppercase text-amber-800 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Aprobación Diseño</h3>
-                    <span id="badge-APROBACION_DISENO" class="text-xs font-extrabold bg-amber-200 text-amber-800 px-2 py-0.5 rounded-full">0</span>
-                </div>
-                <div id="col-APROBACION_DISENO" class="flex flex-col gap-3"></div>
-            </div>
+      <!-- KANBAN -->
+      <section class="grid grid-cols-1 md:grid-cols-4 gap-4 items-start">
+        <div
+          class="bg-slate-200/70 p-3 rounded-xl border border-slate-300/60 flex flex-col gap-3 min-h-[380px]"
+        >
+          <div class="flex items-center justify-between px-1">
+            <h3
+              class="font-bold text-xs uppercase text-slate-700 flex items-center gap-2"
+            >
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Por
+              Iniciar
+            </h3>
+            <span
+              id="badge-POR_INICIAR"
+              class="text-xs font-extrabold bg-slate-300 text-slate-700 px-2 py-0.5 rounded-full"
+              >0</span
+            >
+          </div>
+          <div id="col-POR_INICIAR" class="flex flex-col gap-3"></div>
+        </div>
 
-            <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200/80 flex flex-col gap-3 min-h-[380px]">
-                <div class="flex items-center justify-between px-1">
-                    <h3 class="font-bold text-xs uppercase text-emerald-800 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>En Proceso Taller</h3>
-                    <span id="badge-EN_PROCESO" class="text-xs font-extrabold bg-emerald-200 text-emerald-800 px-2 py-0.5 rounded-full">0</span>
-                </div>
-                <div id="col-EN_PROCESO" class="flex flex-col gap-3"></div>
-            </div>
+        <div
+          class="bg-amber-50/70 p-3 rounded-xl border border-amber-200/80 flex flex-col gap-3 min-h-[380px]"
+        >
+          <div class="flex items-center justify-between px-1">
+            <h3
+              class="font-bold text-xs uppercase text-amber-800 flex items-center gap-2"
+            >
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span
+              >Aprobación Diseño
+            </h3>
+            <span
+              id="badge-APROBACION_DISENO"
+              class="text-xs font-extrabold bg-amber-200 text-amber-800 px-2 py-0.5 rounded-full"
+              >0</span
+            >
+          </div>
+          <div id="col-APROBACION_DISENO" class="flex flex-col gap-3"></div>
+        </div>
 
-            <div class="bg-blue-50/70 p-3 rounded-xl border border-blue-200/80 flex flex-col gap-3 min-h-[380px]">
-                <div class="flex items-center justify-between px-1">
-                    <h3 class="font-bold text-xs uppercase text-blue-800 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>Completado</h3>
-                    <span id="badge-COMPLETADO" class="text-xs font-extrabold bg-blue-200 text-blue-800 px-2 py-0.5 rounded-full">0</span>
-                </div>
-                <div id="col-COMPLETADO" class="flex flex-col gap-3"></div>
-            </div>
-        </section>
+        <div
+          class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200/80 flex flex-col gap-3 min-h-[380px]"
+        >
+          <div class="flex items-center justify-between px-1">
+            <h3
+              class="font-bold text-xs uppercase text-emerald-800 flex items-center gap-2"
+            >
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>En
+              Proceso Taller
+            </h3>
+            <span
+              id="badge-EN_PROCESO"
+              class="text-xs font-extrabold bg-emerald-200 text-emerald-800 px-2 py-0.5 rounded-full"
+              >0</span
+            >
+          </div>
+          <div id="col-EN_PROCESO" class="flex flex-col gap-3"></div>
+        </div>
 
-        <!-- BITÁCORA DE AUDITORÍA EN TIEMPO REAL -->
-        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
-            <div class="flex items-center justify-between mb-3">
-                <h3 class="font-bold text-xs uppercase text-slate-700 tracking-wider flex items-center gap-2">
-                    <i class="fa-solid fa-shield-halved text-slate-600"></i>
-                    Bitácora de Auditoría y Trazabilidad (MariaDB)
-                </h3>
-                <span class="text-[11px] text-slate-400">Últimos 15 eventos registrados</span>
-            </div>
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
-                        <tr>
-                            <th class="py-2 px-3">Fecha/Hora</th>
-                            <th class="py-2 px-3">Usuario</th>
-                            <th class="py-2 px-3">Acción</th>
-                            <th class="py-2 px-3">Registro</th>
-                            <th class="py-2 px-3">Detalle</th>
-                        </tr>
-                    </thead>
-                    <tbody id="auditTableBody" class="divide-y divide-slate-100"></tbody>
-                </table>
-            </div>
-        </section>
+        <div
+          class="bg-blue-50/70 p-3 rounded-xl border border-blue-200/80 flex flex-col gap-3 min-h-[380px]"
+        >
+          <div class="flex items-center justify-between px-1">
+            <h3
+              class="font-bold text-xs uppercase text-blue-800 flex items-center gap-2"
+            >
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span
+              >Completado
+            </h3>
+            <span
+              id="badge-COMPLETADO"
+              class="text-xs font-extrabold bg-blue-200 text-blue-800 px-2 py-0.5 rounded-full"
+              >0</span
+            >
+          </div>
+          <div id="col-COMPLETADO" class="flex flex-col gap-3"></div>
+        </div>
+      </section>
+
+      <!-- BITÁCORA DE AUDITORÍA EN TIEMPO REAL -->
+      <section
+        class="bg-white rounded-xl border border-slate-200 shadow-sm p-4"
+      >
+        <div class="flex items-center justify-between mb-3">
+          <h3
+            class="font-bold text-xs uppercase text-slate-700 tracking-wider flex items-center gap-2"
+          >
+            <i class="fa-solid fa-shield-halved text-slate-600"></i>
+            Bitácora de Auditoría y Trazabilidad (MariaDB)
+          </h3>
+          <span class="text-[11px] text-slate-400"
+            >Últimos 15 eventos registrados</span
+          >
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="py-2 px-3">Fecha/Hora</th>
+                <th class="py-2 px-3">Usuario</th>
+                <th class="py-2 px-3">Acción</th>
+                <th class="py-2 px-3">Registro</th>
+                <th class="py-2 px-3">Detalle</th>
+              </tr>
+            </thead>
+            <tbody
+              id="auditTableBody"
+              class="divide-y divide-slate-100"
+            ></tbody>
+          </table>
+        </div>
+      </section>
     </main>
 
- <!-- MODAL NUEVA OT -->
-<div id="modalNuevaOt" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
-        <div class="bg-blue-600 px-5 py-4 text-white flex items-center justify-between font-bold text-sm">
-            <span>Crear Nueva Orden de Trabajo</span>
-            <button type="button" onclick="closeModal('modalNuevaOt')"><i class="fa-solid fa-xmark"></i></button>
+    <!-- MODAL NUEVA OT -->
+    <div
+      id="modalNuevaOt"
+      class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 hidden"
+    >
+      <div
+        class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden"
+      >
+        <div
+          class="bg-blue-600 px-5 py-4 text-white flex items-center justify-between font-bold text-sm"
+        >
+          <span>Crear Nueva Orden de Trabajo</span>
+          <button type="button" onclick="closeModal('modalNuevaOt')">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
         </div>
         <form onsubmit="handleCreateOt(event)" class="p-5 flex flex-col gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1"
+              >Cliente *</label
+            >
+            <select
+              id="newOtCliente"
+              required
+              class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5"
+            >
+              <option value="">Cargando clientes...</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1"
+              >Producto / Trabajo *
+              <span class="text-slate-400 font-normal"
+                >(máx. 100 caracteres)</span
+              ></label
+            >
+            <input
+              type="text"
+              id="newOtProducto"
+              required
+              maxlength="100"
+              placeholder="Ej: 40 Poleras Corporativas Bordadas"
+              class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5"
+            />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Producto / Trabajo * <span class="text-slate-400 font-normal">(máx. 100 caracteres)</span></label>
-                <input type="text" id="newOtProducto" required maxlength="100" placeholder="Ej: 40 Poleras Corporativas Bordadas" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5">
+              <label class="block text-xs font-bold text-slate-700 mb-1"
+                >Área</label
+              >
+              <select
+                id="newOtArea"
+                class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5"
+              >
+                <option value="SUBLIMACION">Sublimación</option>
+                <option value="BORDADO">Bordado</option>
+                <option value="LETREROS">Letreros</option>
+              </select>
             </div>
-            <div class="grid grid-cols-2 gap-2">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Área</label>
-                    <select id="newOtArea" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5">
-                        <option value="SUBLIMACION">Sublimación</option>
-                        <option value="BORDADO">Bordado</option>
-                        <option value="LETREROS">Letreros</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Plantilla Ruta</label>
-                    <select id="newOtPlantilla" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5">
-                        <option value="1">Ruta Sublimación</option>
-                        <option value="2">Ruta Bordado</option>
-                        <option value="3">Ruta Letreros</option>
-                        <option value="">Sin Ruta (Contingencia)</option>
-                    </select>
-                </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1"
+                >Plantilla Ruta</label
+              >
+              <select
+                id="newOtPlantilla"
+                class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5"
+              >
+                <option value="1">Ruta Sublimación</option>
+                <option value="2">Ruta Bordado</option>
+                <option value="3">Ruta Letreros</option>
+                <option value="">Sin Ruta (Contingencia)</option>
+              </select>
             </div>
-            <button id="btnCreateOt" type="submit" class="touch-btn w-full bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs mt-2 disabled:opacity-60 disabled:cursor-not-allowed">Registrar Orden en Base de Datos</button>
+          </div>
+          <button
+            id="btnCreateOt"
+            type="submit"
+            class="touch-btn w-full bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs mt-2 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            Registrar Orden en Base de Datos
+          </button>
         </form>
+      </div>
     </div>
-</div>
 
     <!-- MODAL INSUMO -->
-    <div id="modalInsumo" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
-            <div class="bg-amber-600 px-5 py-4 text-white flex items-center justify-between font-bold text-sm">
-                <span>Alertar Faltante de Insumo</span>
-                <button onclick="closeModal('modalInsumo')"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <form onsubmit="handleInsumoSubmit(event)" class="p-5 flex flex-col gap-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Orden Afectada</label>
-                    <select id="insumoOrden" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5">
-                        <option value="GENERAL">-- Faltante General de Taller --</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Insumo Crítico *</label>
-                    <select id="insumoTipo" required class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5">
-                        <option value="Tinta Plotter Magenta Sublimación">Tinta Plotter Magenta Sublimación</option>
-                        <option value="Hilo Bordado Blanco Poliéster">Hilo Bordado Blanco Poliéster</option>
-                        <option value="Tela Dry-Fit Deportiva">Tela Dry-Fit Deportiva</option>
-                        <option value="Vinyl Adhesivo Mate 1.2m">Vinyl Adhesivo Mate 1.2m</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Observaciones</label>
-                    <textarea id="insumoObs" rows="2" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5"></textarea>
-                </div>
-                <button type="submit" class="touch-btn w-full bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-xs">Enviar Alerta</button>
-            </form>
+    <div
+      id="modalInsumo"
+      class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 hidden"
+    >
+      <div
+        class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden"
+      >
+        <div
+          class="bg-amber-600 px-5 py-4 text-white flex items-center justify-between font-bold text-sm"
+        >
+          <span>Alertar Faltante de Insumo</span>
+          <button onclick="closeModal('modalInsumo')">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
         </div>
+        <form
+          onsubmit="handleInsumoSubmit(event)"
+          class="p-5 flex flex-col gap-3"
+        >
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1"
+              >Orden Afectada</label
+            >
+            <select
+              id="insumoOrden"
+              class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5"
+            >
+              <option value="GENERAL">-- Faltante General de Taller --</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1"
+              >Insumo Crítico *</label
+            >
+            <select
+              id="insumoTipo"
+              required
+              class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5"
+            >
+              <option value="Tinta Plotter Magenta Sublimación">
+                Tinta Plotter Magenta Sublimación
+              </option>
+              <option value="Hilo Bordado Blanco Poliéster">
+                Hilo Bordado Blanco Poliéster
+              </option>
+              <option value="Tela Dry-Fit Deportiva">
+                Tela Dry-Fit Deportiva
+              </option>
+              <option value="Vinyl Adhesivo Mate 1.2m">
+                Vinyl Adhesivo Mate 1.2m
+              </option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1"
+              >Observaciones</label
+            >
+            <textarea
+              id="insumoObs"
+              rows="2"
+              class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5"
+            ></textarea>
+          </div>
+          <button
+            type="submit"
+            class="touch-btn w-full bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-xs"
+          >
+            Enviar Alerta
+          </button>
+        </form>
+      </div>
     </div>
 
     <!-- TOAST -->
-    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl z-50 text-xs font-semibold transition-all transform translate-y-20 opacity-0 pointer-events-none"></div>
+    <div
+      id="toast"
+      class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl z-50 text-xs font-semibold transition-all transform translate-y-20 opacity-0 pointer-events-none"
+    ></div>
 
     <script>
-        let currentUser = null;
-        let csrfToken = '';
-        let activeArea = 'TODAS';
+      let currentUser = null;
+      let csrfToken = "";
+      let activeArea = "TODAS";
+      let ocultarEntregadas = false;
 
-        function escapeHtml(str) {
-            return String(str ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+      function toggleOcultarEntregadas() {
+        ocultarEntregadas = !ocultarEntregadas;
+        updateEntregadasButton();
+        loadOrders();
+      }
+
+      function updateEntregadasButton(ocultasCount = 0) {
+        const btn = document.getElementById("btnToggleEntregadas");
+        const icon = document.getElementById("iconEntregadas");
+        const txt = document.getElementById("txtEntregadas");
+        if (!btn || !icon || !txt) return;
+
+        txt.innerText = ocultarEntregadas
+          ? `Mostrar entregadas${ocultasCount > 0 ? ` (${ocultasCount})` : ""}`
+          : "Ocultar entregadas";
+
+        icon.className = ocultarEntregadas
+          ? "fa-regular fa-eye"
+          : "fa-regular fa-eye-slash";
+
+        btn.className = ocultarEntregadas
+          ? "px-3 py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white border border-blue-700 flex items-center gap-1.5 transition shrink-0"
+          : "px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 flex items-center gap-1.5 transition shrink-0";
+      }
+
+      async function toggleDelivered(idOrden) {
+        const res = await fetch("../api/ordenes.php?action=toggle_delivered", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfToken,
+          },
+          body: JSON.stringify({ id_orden: idOrden }),
+        });
+        const data = await res.json();
+        showToast(data.ok ? data.message : data.error);
+        if (data.ok) {
+          loadOrders();
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "").replace(
+          /[&<>"']/g,
+          (m) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[m],
+        );
+      }
+
+      function applyPreset(email) {
+        document.getElementById("loginEmail").value = email;
+        document.getElementById("loginPass").value = "Kotoduo2026!";
+      }
+
+      async function checkSession() {
+        const res = await fetch("../api/auth.php?action=session");
+        const data = await res.json();
+        csrfToken = data.csrf_token || "";
+        if (data.authenticated) {
+          currentUser = data.user;
+          onAuthenticated();
+        }
+      }
+
+      async function handleLogin(e) {
+        e.preventDefault();
+        const errBox = document.getElementById("loginError");
+        errBox.classList.add("hidden");
+        const res = await fetch("../api/auth.php?action=login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: document.getElementById("loginEmail").value,
+            password: document.getElementById("loginPass").value,
+          }),
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          errBox.innerText = data.error;
+          errBox.classList.remove("hidden");
+          return;
+        }
+        currentUser = data.user;
+        csrfToken = data.csrf_token;
+        onAuthenticated();
+      }
+
+      async function handleLogout() {
+        await fetch("../api/auth.php?action=logout", { method: "POST" });
+        location.reload();
+      }
+
+      function onAuthenticated() {
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("userInfoName").innerText =
+          currentUser.nombre_completo;
+        document.getElementById("userInfoRole").innerText =
+          "● " + currentUser.nombre_rol;
+
+        // Aplicar RBAC visual en cabecera
+        const canCreate = ["ADMIN", "VENDEDOR"].includes(
+          currentUser.codigo_rol,
+        );
+        const canAlert = [
+          "ADMIN",
+          "DISENO",
+          "OPERARIO_SUB",
+          "OPERARIO_BOR",
+        ].includes(currentUser.codigo_rol);
+        document
+          .getElementById("btnNuevaOt")
+          .classList.toggle("hidden", !canCreate);
+        document
+          .getElementById("btnAlertarInsumo")
+          .classList.toggle("hidden", !canAlert);
+
+        loadOrders();
+      }
+
+      function filterArea(area) {
+        activeArea = area;
+        document.querySelectorAll(".btn-area").forEach((b) => {
+          const match =
+            b.innerText.toUpperCase().includes(area) ||
+            (area === "TODAS" && b.innerText === "Todas");
+          b.className = match
+            ? "btn-area px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-white"
+            : "btn-area px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-600";
+        });
+        loadOrders();
+      }
+
+      async function loadOrders() {
+        const q = document.getElementById("searchInput").value;
+        const res = await fetch(
+          `../api/ordenes.php?action=list&area=${encodeURIComponent(activeArea)}&q=${encodeURIComponent(q)}`,
+        );
+        if (res.status === 401) {
+          location.reload();
+          return;
+        }
+        const data = await res.json();
+        if (!data.ok) return;
+
+        const cols = {
+          POR_INICIAR: document.getElementById("col-POR_INICIAR"),
+          APROBACION_DISENO: document.getElementById("col-APROBACION_DISENO"),
+          EN_PROCESO: document.getElementById("col-EN_PROCESO"),
+          COMPLETADO: document.getElementById("col-COMPLETADO"),
+        };
+        Object.values(cols).forEach((c) => (c.innerHTML = ""));
+        const counts = {
+          POR_INICIAR: 0,
+          APROBACION_DISENO: 0,
+          EN_PROCESO: 0,
+          COMPLETADO: 0,
+        };
+
+        const insumoSel = document.getElementById("insumoOrden");
+        insumoSel.innerHTML =
+          '<option value="GENERAL">-- Faltante General de Taller --</option>';
+
+        const cliSel = document.getElementById("newOtCliente");
+        if (cliSel && Array.isArray(data.clientes)) {
+          cliSel.innerHTML = data.clientes.length
+            ? data.clientes
+                .map(
+                  (c) =>
+                    `<option value="${escapeHtml(c.id_cliente)}">${escapeHtml(c.nombre_razon_social)}</option>`,
+                )
+                .join("")
+            : '<option value="">Sin clientes registrados</option>';
         }
 
-        function applyPreset(email) {
-            document.getElementById('loginEmail').value = email;
-            document.getElementById('loginPass').value = 'Kotoduo2026!';
-        }
+        let entregadasOcultas = 0;
 
-        async function checkSession() {
-            const res = await fetch('../api/auth.php?action=session');
-            const data = await res.json();
-            csrfToken = data.csrf_token || '';
-            if (data.authenticated) {
-                currentUser = data.user;
-                onAuthenticated();
-            }
-        }
+        data.ordenes.forEach((o) => {
+          const esCompletada = o.estado_global === "COMPLETADO";
+          const yaEntregada = Number(o.entregada) === 1;
 
-        async function handleLogin(e) {
-            e.preventDefault();
-            const errBox = document.getElementById('loginError');
-            errBox.classList.add('hidden');
-            const res = await fetch('../api/auth.php?action=login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    email: document.getElementById('loginEmail').value,
-                    password: document.getElementById('loginPass').value
-                })
-            });
-            const data = await res.json();
-            if (!data.ok) {
-                errBox.innerText = data.error;
-                errBox.classList.remove('hidden');
-                return;
-            }
-            currentUser = data.user;
-            csrfToken = data.csrf_token;
-            onAuthenticated();
-        }
+          if (esCompletada && ocultarEntregadas && yaEntregada) {
+            entregadasOcultas++;
+            return;
+          }
 
-        async function handleLogout() {
-            await fetch('../api/auth.php?action=logout', { method: 'POST' });
-            location.reload();
-        }
+          const colKey =
+            o.estado_global === "DETENIDO_SISTEMA"
+              ? "EN_PROCESO"
+              : o.estado_global;
+          if (cols[colKey]) {
+            counts[colKey]++;
+            cols[colKey].appendChild(renderCard(o));
+          }
+          if (o.estado_global !== "COMPLETADO") {
+            insumoSel.innerHTML += `<option value="${escapeHtml(o.codigo_ot)}">${escapeHtml(o.codigo_ot)}: ${escapeHtml(o.producto_descripcion)}</option>`;
+          }
+        });
 
-        function onAuthenticated() {
-            document.getElementById('loginScreen').classList.add('hidden');
-            document.getElementById('userInfoName').innerText = currentUser.nombre_completo;
-            document.getElementById('userInfoRole').innerText = '● ' + currentUser.nombre_rol;
+        updateEntregadasButton(entregadasOcultas);
 
-            // Aplicar RBAC visual en cabecera
-            const canCreate = ['ADMIN', 'VENDEDOR'].includes(currentUser.codigo_rol);
-            const canAlert = ['ADMIN', 'DISENO', 'OPERARIO_SUB', 'OPERARIO_BOR'].includes(currentUser.codigo_rol);
-            document.getElementById('btnNuevaOt').classList.toggle('hidden', !canCreate);
-            document.getElementById('btnAlertarInsumo').classList.toggle('hidden', !canAlert);
+        Object.keys(counts).forEach(
+          (k) => (document.getElementById(`badge-${k}`).innerText = counts[k]),
+        );
+        document.getElementById("cntActivas").innerText = data.ordenes.filter(
+          (o) => o.estado_global !== "COMPLETADO",
+        ).length;
+        document.getElementById("cntDiseno").innerText = data.ordenes.filter(
+          (o) => Number(o.diseno_aprobado) === 0,
+        ).length;
+        document.getElementById("cntDetenidas").innerText = data.ordenes.filter(
+          (o) => Number(o.detenido_24h) === 1 || Number(o.insumo_alerta) === 1,
+        ).length;
+        document.getElementById("cntCompletadas").innerText = counts.COMPLETADO;
 
-            loadOrders();
-        }
-
-        function filterArea(area) {
-            activeArea = area;
-            document.querySelectorAll('.btn-area').forEach(b => {
-                const match = b.innerText.toUpperCase().includes(area) || (area === 'TODAS' && b.innerText === 'Todas');
-                b.className = match
-                    ? 'btn-area px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-white'
-                    : 'btn-area px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-600';
-            });
-            loadOrders();
-        }
-
-        async function loadOrders() {
-            const q = document.getElementById('searchInput').value;
-            const res = await fetch(`../api/ordenes.php?action=list&area=${encodeURIComponent(activeArea)}&q=${encodeURIComponent(q)}`);
-            if (res.status === 401) { location.reload(); return; }
-            const data = await res.json();
-            if (!data.ok) return;
-
-            const cols = {
-                POR_INICIAR: document.getElementById('col-POR_INICIAR'),
-                APROBACION_DISENO: document.getElementById('col-APROBACION_DISENO'),
-                EN_PROCESO: document.getElementById('col-EN_PROCESO'),
-                COMPLETADO: document.getElementById('col-COMPLETADO')
-            };
-            Object.values(cols).forEach(c => c.innerHTML = '');
-            const counts = { POR_INICIAR: 0, APROBACION_DISENO: 0, EN_PROCESO: 0, COMPLETADO: 0 };
-
-            const insumoSel = document.getElementById('insumoOrden');
-            insumoSel.innerHTML = '<option value="GENERAL">-- Faltante General de Taller --</option>';
-
-            data.ordenes.forEach(o => {
-                const colKey = (o.estado_global === 'DETENIDO_SISTEMA') ? 'EN_PROCESO' : o.estado_global;
-                if (cols[colKey]) {
-                    counts[colKey]++;
-                    cols[colKey].appendChild(renderCard(o));
-                }
-                if (o.estado_global !== 'COMPLETADO') {
-                    insumoSel.innerHTML += `<option value="${escapeHtml(o.codigo_ot)}">${escapeHtml(o.codigo_ot)}: ${escapeHtml(o.producto_descripcion)}</option>`;
-                }
-            });
-
-            Object.keys(counts).forEach(k => document.getElementById(`badge-${k}`).innerText = counts[k]);
-            document.getElementById('cntActivas').innerText = data.ordenes.filter(o => o.estado_global !== 'COMPLETADO').length;
-            document.getElementById('cntDiseno').innerText = data.ordenes.filter(o => Number(o.diseno_aprobado) === 0).length;
-            document.getElementById('cntDetenidas').innerText = data.ordenes.filter(o => Number(o.detenido_24h) === 1 || Number(o.insumo_alerta) === 1).length;
-            document.getElementById('cntCompletadas').innerText = counts.COMPLETADO;
-
-            // Bitácora
-            const tbody = document.getElementById('auditTableBody');
-            tbody.innerHTML = data.logs.map(l => `
+        // Bitácora
+        const tbody = document.getElementById("auditTableBody");
+        tbody.innerHTML = data.logs
+          .map(
+            (l) => `
                 <tr>
                     <td class="py-2 px-3 font-mono text-[11px] text-slate-500">${escapeHtml(l.creado_en)}</td>
                     <td class="py-2 px-3 font-semibold">${escapeHtml(l.usuario)}</td>
                     <td class="py-2 px-3"><span class="bg-slate-100 border border-slate-200 px-2 py-0.5 rounded font-mono text-[10px]">${escapeHtml(l.accion)}</span></td>
-                    <td class="py-2 px-3 font-bold">${escapeHtml(l.id_registro || '-')}</td>
+                    <td class="py-2 px-3 font-bold">${escapeHtml(l.id_registro || "-")}</td>
                     <td class="py-2 px-3 text-slate-600">${escapeHtml(l.detalle)}</td>
                 </tr>
-            `).join('');
+            `,
+          )
+          .join("");
+      }
+
+      function renderCard(o) {
+        const div = document.createElement("div");
+        const isDet =
+          Number(o.detenido_24h) === 1 ||
+          o.estado_global === "DETENIDO_SISTEMA";
+        const isIns = Number(o.insumo_alerta) === 1;
+        let border = isDet
+          ? "border-2 border-rose-500 bg-rose-50/50"
+          : isIns
+            ? "border-2 border-amber-500 bg-amber-50/50"
+            : "border-slate-200 bg-white";
+        let badge = isDet
+          ? `<span class="bg-rose-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded badge-pulse">${escapeHtml(o.estado_global === "DETENIDO_SISTEMA" ? "SIN RUTA" : ">24H")}</span>`
+          : isIns
+            ? `<span class="bg-amber-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded">INSUMO</span>`
+            : "";
+
+        let btnHtml = "";
+        const role = currentUser.codigo_rol;
+        if (
+          o.estado_global === "APROBACION_DISENO" &&
+          ["ADMIN", "DISENO"].includes(role)
+        ) {
+          btnHtml = `<button onclick="approveDesign(${o.id_orden})" class="touch-btn w-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-lg py-2">Firmar y Aprobar Arte</button>`;
+        } else if (
+          (o.estado_global === "POR_INICIAR" ||
+            o.estado_global === "EN_PROCESO") &&
+          ["ADMIN", "OPERARIO_SUB", "OPERARIO_BOR"].includes(role)
+        ) {
+          const label =
+            o.estado_global === "POR_INICIAR"
+              ? "Iniciar en Taller"
+              : "Finalizar Etapa";
+          const color =
+            o.estado_global === "POR_INICIAR"
+              ? "bg-slate-900 hover:bg-slate-800"
+              : "bg-emerald-600 hover:bg-emerald-700";
+          btnHtml = `<button onclick="advanceStage(${o.id_orden})" class="touch-btn w-full ${color} text-white font-bold text-xs rounded-lg py-2">${label}</button>`;
         }
 
-        function renderCard(o) {
-            const div = document.createElement('div');
-            const isDet = Number(o.detenido_24h) === 1 || o.estado_global === 'DETENIDO_SISTEMA';
-            const isIns = Number(o.insumo_alerta) === 1;
-            let border = isDet ? 'border-2 border-rose-500 bg-rose-50/50' : (isIns ? 'border-2 border-amber-500 bg-amber-50/50' : 'border-slate-200 bg-white');
-            let badge = isDet
-                ? `<span class="bg-rose-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded badge-pulse">${escapeHtml(o.estado_global === 'DETENIDO_SISTEMA' ? 'SIN RUTA' : '>24H')}</span>`
-                : (isIns ? `<span class="bg-amber-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded">INSUMO</span>` : '');
+        let entregaHtml = "";
+        if (
+          o.estado_global === "COMPLETADO" &&
+          ["ADMIN", "VENDEDOR"].includes(role)
+        ) {
+          const marcada = Number(o.entregada) === 1;
+          entregaHtml = `<button type="button" onclick="toggleDelivered(${o.id_orden})" class="touch-btn w-full ${
+            marcada
+              ? "bg-blue-100 hover:bg-blue-200 text-blue-900 border border-blue-300"
+              : "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300"
+          } font-bold text-xs rounded-lg py-2 transition">${
+            marcada ? "✓ Entregada (Desmarcar)" : "Marcar Entregada"
+          }</button>`;
+        }
 
-            let btnHtml = '';
-            const role = currentUser.codigo_rol;
-            if (o.estado_global === 'APROBACION_DISENO' && ['ADMIN', 'DISENO'].includes(role)) {
-                btnHtml = `<button onclick="approveDesign(${o.id_orden})" class="touch-btn w-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-lg py-2">Firmar y Aprobar Arte</button>`;
-            } else if ((o.estado_global === 'POR_INICIAR' || o.estado_global === 'EN_PROCESO') && ['ADMIN', 'OPERARIO_SUB', 'OPERARIO_BOR'].includes(role)) {
-                const label = o.estado_global === 'POR_INICIAR' ? 'Iniciar en Taller' : 'Finalizar Etapa';
-                const color = o.estado_global === 'POR_INICIAR' ? 'bg-slate-900 hover:bg-slate-800' : 'bg-emerald-600 hover:bg-emerald-700';
-                btnHtml = `<button onclick="advanceStage(${o.id_orden})" class="touch-btn w-full ${color} text-white font-bold text-xs rounded-lg py-2">${label}</button>`;
-            }
-
-            div.className = `${border} rounded-xl p-4 shadow-sm border flex flex-col gap-2 min-w-0`;
-            div.innerHTML = `
+        div.className = `${border} rounded-xl p-4 shadow-sm border flex flex-col gap-2 min-w-0`;
+        div.innerHTML = `
                 <div class="flex items-center justify-between gap-2 min-w-0">
                     <span class="font-mono font-extrabold text-xs bg-slate-100 px-2 py-0.5 rounded">${escapeHtml(o.codigo_ot)}</span>
                     <div class="flex items-center gap-1">${badge}<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200">${escapeHtml(o.area)}</span></div>
@@ -425,103 +908,122 @@
                     <p class="text-[11px] text-slate-500">Cliente: ${escapeHtml(o.cliente_nombre)}</p>
                     <p class="text-[11px] text-slate-500">Etapa: <strong>${escapeHtml(o.etapa_actual || o.estado_global)}</strong></p>
                 </div>
-                ${btnHtml}
+                ${btnHtml}${entregaHtml}
             `;
-            return div;
-        }
+        return div;
+      }
 
-        async function approveDesign(idOrden) {
-            const res = await fetch('../api/ordenes.php?action=approve_design', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
-                body: JSON.stringify({ id_orden: idOrden })
-            });
-            const data = await res.json();
-            showToast(data.ok ? data.message : data.error);
-            loadOrders();
-        }
-
-        async function advanceStage(idOrden) {
-            const res = await fetch('../api/ordenes.php?action=advance_stage', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
-                body: JSON.stringify({ id_orden: idOrden })
-            });
-            const data = await res.json();
-            showToast(data.ok ? data.message : data.error);
-            loadOrders();
-        }
-
-let isCreatingOt = false;
-
-async function handleCreateOt(e) {
-    e.preventDefault();
-    if (isCreatingOt) return;
-
-    const btn = document.getElementById('btnCreateOt');
-    const originalText = btn ? btn.textContent : '';
-    isCreatingOt = true;
-
-    if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Registrando...';
-    }
-
-    try {
-        const res = await fetch('../api/ordenes.php?action=create', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
-            body: JSON.stringify({
-                producto_descripcion: document.getElementById('newOtProducto').value,
-                area: document.getElementById('newOtArea').value,
-                id_plantilla: document.getElementById('newOtPlantilla').value
-            })
+      async function approveDesign(idOrden) {
+        const res = await fetch("../api/ordenes.php?action=approve_design", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfToken,
+          },
+          body: JSON.stringify({ id_orden: idOrden }),
         });
         const data = await res.json();
-        closeModal('modalNuevaOt');
-        showToast(data.ok ? `Orden ${data.codigo_ot} creada` : data.error);
-        if (data.ok) {
-            document.getElementById('newOtProducto').value = '';
-            loadOrders();
-        }
-    } catch (err) {
-        showToast('Error de conexión al crear la orden.');
-    } finally {
-        isCreatingOt = false;
+        showToast(data.ok ? data.message : data.error);
+        loadOrders();
+      }
+
+      async function advanceStage(idOrden) {
+        const res = await fetch("../api/ordenes.php?action=advance_stage", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfToken,
+          },
+          body: JSON.stringify({ id_orden: idOrden }),
+        });
+        const data = await res.json();
+        showToast(data.ok ? data.message : data.error);
+        loadOrders();
+      }
+
+      let isCreatingOt = false;
+
+      async function handleCreateOt(e) {
+        e.preventDefault();
+        if (isCreatingOt) return;
+
+        const btn = document.getElementById("btnCreateOt");
+        const originalText = btn ? btn.textContent : "";
+        isCreatingOt = true;
+
         if (btn) {
-            btn.disabled = false;
-            btn.textContent = originalText || 'Registrar Orden en Base de Datos';
+          btn.disabled = true;
+          btn.textContent = "Registrando...";
         }
-    }
-}
 
-        async function handleInsumoSubmit(e) {
-            e.preventDefault();
-            const res = await fetch('../api/insumos.php', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
-                body: JSON.stringify({
-                    codigo_ot: document.getElementById('insumoOrden').value,
-                    insumo_nombre: document.getElementById('insumoTipo').value,
-                    observacion: document.getElementById('insumoObs').value
-                })
-            });
-            const data = await res.json();
-            closeModal('modalInsumo');
-            showToast(data.ok ? data.message : data.error);
+        try {
+          const res = await fetch("../api/ordenes.php?action=create", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRF-Token": csrfToken,
+            },
+            body: JSON.stringify({
+              id_cliente: document.getElementById("newOtCliente").value,
+              producto_descripcion:
+                document.getElementById("newOtProducto").value,
+              area: document.getElementById("newOtArea").value,
+              id_plantilla: document.getElementById("newOtPlantilla").value,
+            }),
+          });
+          const data = await res.json();
+          closeModal("modalNuevaOt");
+          showToast(data.ok ? `Orden ${data.codigo_ot} creada` : data.error);
+          if (data.ok) {
+            document.getElementById("newOtProducto").value = "";
             loadOrders();
+          }
+        } catch (err) {
+          showToast("Error de conexión al crear la orden.");
+        } finally {
+          isCreatingOt = false;
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent =
+              originalText || "Registrar Orden en Base de Datos";
+          }
         }
+      }
 
-        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-        function showToast(msg) {
-            const t = document.getElementById('toast');
-            t.innerText = msg;
-            t.classList.remove('translate-y-20', 'opacity-0');
-            setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 4000);
-        }
+      async function handleInsumoSubmit(e) {
+        e.preventDefault();
+        const res = await fetch("../api/insumos.php", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfToken,
+          },
+          body: JSON.stringify({
+            codigo_ot: document.getElementById("insumoOrden").value,
+            insumo_nombre: document.getElementById("insumoTipo").value,
+            observacion: document.getElementById("insumoObs").value,
+          }),
+        });
+        const data = await res.json();
+        closeModal("modalInsumo");
+        showToast(data.ok ? data.message : data.error);
+        loadOrders();
+      }
 
-        document.addEventListener('DOMContentLoaded', checkSession);
+      function openModal(id) {
+        document.getElementById(id).classList.remove("hidden");
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.add("hidden");
+      }
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.innerText = msg;
+        t.classList.remove("translate-y-20", "opacity-0");
+        setTimeout(() => t.classList.add("translate-y-20", "opacity-0"), 4000);
+      }
+
+      document.addEventListener("DOMContentLoaded", checkSession);
     </script>
-</body>
+  </body>
 </html>

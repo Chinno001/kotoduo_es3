@@ -74,6 +74,8 @@ CREATE TABLE ordenes_trabajo (
     aprobado_por INT NULL,
     fecha_aprobacion DATETIME NULL,
     detenido_24h TINYINT(1) NOT NULL DEFAULT 0,
+    entregada TINYINT(1) NOT NULL DEFAULT 0,
+    fecha_entrega DATETIME NULL,
     insumo_alerta TINYINT(1) NOT NULL DEFAULT 0,
     fecha_entrega_comprometida DATE NULL,
     creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -83,7 +85,8 @@ CREATE TABLE ordenes_trabajo (
     CONSTRAINT fk_ot_plantilla FOREIGN KEY (id_plantilla) REFERENCES rutas_plantillas(id_plantilla) ON DELETE SET NULL,
     CONSTRAINT fk_ot_aprobador FOREIGN KEY (aprobado_por) REFERENCES usuarios(id_usuario) ON DELETE SET NULL,
     INDEX idx_ot_estado (estado_global),
-    INDEX idx_ot_area (area)
+    INDEX idx_ot_area (area),
+    INDEX idx_ot_entregada (entregada)
 ) ENGINE=InnoDB;
 
 -- 6. ETAPAS DE PRODUCCIÓN POR ORDEN

@@ -51,7 +51,15 @@ if ($method === 'GET' && $action === 'list') {
          ORDER BY l.id_log DESC LIMIT 15"
     )->fetchAll();
 
-    jsonResponse(['ok' => true, 'ordenes' => $ordenes, 'logs' => $logs]);
+$clientes = $pdo->query("SELECT id_cliente, nombre_razon_social FROM clientes ORDER BY nombre_razon_social ASC")->fetchAll();
+
+    jsonResponse([
+        'ok'       => true,
+        'ordenes'  => $ordenes,
+        'logs'     => $logs,
+        'clientes' => $clientes,
+    ]);
+
 }
 
 // CREAR NUEVA ORDEN DE TRABAJO (Solo ADMIN y VENDEDOR)
@@ -63,7 +71,12 @@ if ($method === 'POST' && $action === 'create') {
     $rawProducto = $input['producto_descripcion'] ?? '';
     $area = $input['area'] ?? '';
     $prioridad = $input['prioridad'] ?? 'NORMAL';
-    $idCliente = (int)($input['id_cliente'] ?? 1);
+    $idCliente = (int)($input['id_cliente'] ?? 0);
+    $chkCli = $pdo->prepare("SELECT id_cliente FROM clientes WHERE id_cliente = :id");
+    $chkCli->execute([':id' => $idCliente]);
+    if (!$chkCli->fetchColumn()) {
+        jsonResponse(['ok' => false, 'error' => 'Debes seleccionar un cliente válido.'], 400);
+    }
     $idPlantilla = !empty($input['id_plantilla']) ? (int)$input['id_plantilla'] : null;
 
     if (!in_array($area, ['SUBLIMACION', 'BORDADO', 'LETREROS'], true)) {
@@ -226,5 +239,48 @@ if ($method === 'POST' && $action === 'advance_stage') {
 
     jsonResponse(['ok' => false, 'error' => 'Transición de estado no permitida desde ' . $ot['estado_global']], 400);
 }
+
+
+// MARCAR / DESMARCAR ORDEN COMPLETADA COMO ENTREGADA (ADMIN y VENDEDOR)
+if ($method === 'POST' && $action === 'toggle_delivered') {
+    $user = requireRole(['ADMIN', 'VENDEDOR']);
+    verifyCsrfToken();
+
+    $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+    $idOrden = (int)($input['id_orden'] ?? 0);
+
+    $stmt = $pdo->prepare("SELECT id_orden, codigo_ot, estado_global, entregada FROM ordenes_trabajo WHERE id_orden = :id");
+    $stmt->execute([':id' => $idOrden]);
+    $ot = $stmt->fetch();
+
+    if (!$ot) {
+        jsonResponse(['ok' => false, 'error' => 'Orden no encontrada.'], 404);
+    }
+
+    if ($ot['estado_global'] !== 'COMPLETADO') {
+        jsonResponse(['ok' => false, 'error' => 'Solo se pueden marcar como entregadas las órdenes en estado COMPLETADO.'], 409);
+    }
+
+    $nuevaEntrega = ((int)$ot['entregada'] === 1) ? 0 : 1;
+    $sqlUpd = $nuevaEntrega === 1
+        ? "UPDATE ordenes_trabajo SET entregada = 1, fecha_entrega = NOW() WHERE id_orden = :id"
+        : "UPDATE ordenes_trabajo SET entregada = 0, fecha_entrega = NULL WHERE id_orden = :id";
+
+    $pdo->prepare($sqlUpd)->execute([':id' => $idOrden]);
+
+    $accionTexto = $nuevaEntrega === 1
+        ? 'Orden marcada como entregada al cliente.'
+        : 'Marca de entrega revertida en la orden.';
+    registrarAuditoria((int)$user['id_usuario'], 'ENTREGA_OT', 'ordenes_trabajo', $ot['codigo_ot'], $accionTexto);
+
+    jsonResponse([
+        'ok' => true,
+        'entregada' => $nuevaEntrega,
+        'message' => $nuevaEntrega === 1
+            ? "{$ot['codigo_ot']} marcada como entregada."
+            : "{$ot['codigo_ot']} marcada como no entregada."
+    ]);
+}
+
 
 jsonResponse(['ok' => false, 'error' => 'Acción inválida.'], 400);
