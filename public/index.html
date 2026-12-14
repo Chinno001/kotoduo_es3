@@ -169,6 +169,23 @@
             <i class="fa-solid fa-triangle-exclamation"></i>
             <span>Alertar Insumo</span>
           </button>
+          <button
+            type="button"
+            onclick="openReposicionModal()"
+            class="px-3.5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold flex items-center gap-1.5 transition"
+          >
+            <i class="fa-solid fa-boxes-stacked"></i>
+            <span>Reponer Insumo</span>
+          </button>
+          <button
+            type="button"
+            id="btnGestionUsuarios"
+            onclick="openUsuariosModal()"
+            class="hidden px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold items-center gap-1.5 transition"
+          >
+            <i class="fa-solid fa-users-gear"></i>
+            <span>Usuarios</span>
+          </button>
           <div class="h-6 w-px bg-slate-700 hidden sm:block"></div>
           <div class="text-right text-xs hidden md:block">
             <div id="userInfoName" class="font-bold text-slate-200">-</div>
@@ -671,9 +688,14 @@
         csrfToken = data.csrf_token || "";
         if (data.authenticated) {
           currentUser = data.user;
+          syncAdminUi();
           onAuthenticated();
+        } else {
+          currentUser = null;
+          syncAdminUi();
         }
       }
+      
 
       async function handleLogin(e) {
         e.preventDefault();
@@ -1022,8 +1044,361 @@
         t.classList.remove("translate-y-20", "opacity-0");
         setTimeout(() => t.classList.add("translate-y-20", "opacity-0"), 4000);
       }
+      function openReposicionModal() {
+        const modal = document.getElementById("reposicionModal");
+        if (!modal) return;
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        loadAlertasInsumos();
+      }
+
+      function closeReposicionModal() {
+        const modal = document.getElementById("reposicionModal");
+        if (!modal) return;
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      async function loadAlertasInsumos() {
+        const cont = document.getElementById("listaAlertasInsumos");
+        if (!cont) return;
+        cont.innerHTML = `<p class="text-slate-500">Cargando alertas...</p>`;
+
+        const res = await fetch("../api/insumos.php?estado=ABIERTA");
+        const data = await res.json();
+
+        if (!data.ok) {
+          cont.innerHTML = `<p class="text-rose-600 font-semibold">${escapeHtml(data.error || "No se pudieron cargar las alertas.")}</p>`;
+          return;
+        }
+
+        if (!data.alertas || data.alertas.length === 0) {
+          cont.innerHTML = `<p class="text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-3 font-medium">No hay alertas de insumos abiertas en este momento.</p>`;
+          return;
+        }
+
+        const puedeReponer = currentUser && currentUser.codigo_rol === "ADMIN";
+
+        cont.innerHTML = data.alertas
+          .map((a) => {
+            const urgBadge =
+              a.urgencia === "ALTO"
+                ? `<span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded font-bold">ALTO</span>`
+                : `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">MEDIO</span>`;
+
+            const btnResolver = puedeReponer
+              ? `<button type="button" onclick="resolverAlertaInsumo(${a.id_alerta})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition shrink-0">Marcar Repuesto</button>`
+              : `<span class="text-[11px] text-slate-400 italic">Solo ADMIN repone</span>`;
+
+            return `
+              <div class="border border-slate-200 rounded-xl p-3 flex items-start justify-between gap-3 bg-slate-50">
+                <div class="space-y-1 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-bold text-slate-800 text-sm">${escapeHtml(a.insumo_nombre)}</span>
+                    ${urgBadge}
+                    <span class="font-mono text-[11px] bg-white border px-2 py-0.5 rounded text-slate-600">${escapeHtml(a.codigo_ot || "GENERAL")}</span>
+                  </div>
+                  <p class="text-slate-600">${escapeHtml(a.observacion || "Sin observación adicional.")}</p>
+                  <p class="text-[11px] text-slate-400">Reportado por: ${escapeHtml(a.reportado_por)} · ${escapeHtml(a.creado_en)}</p>
+                </div>
+                ${btnResolver}
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      async function resolverAlertaInsumo(idAlerta) {
+        const res = await fetch("../api/insumos.php?action=resolve", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfToken,
+          },
+          body: JSON.stringify({
+            id_alerta: idAlerta,
+            detalle_reposicion: "Reposición confirmada en tablero de taller.",
+          }),
+        });
+        const data = await res.json();
+        showToast(data.ok ? data.message : data.error);
+        if (data.ok) {
+          loadAlertasInsumos();
+          loadOrders();
+        }
+      }
+
+      let cacheRoles = [];
+      let cacheUsuarios = [];
+
+      function syncAdminUi() {
+        const btnUsr = document.getElementById("btnGestionUsuarios");
+        if (!btnUsr) return;
+        if (currentUser && currentUser.codigo_rol === "ADMIN") {
+          btnUsr.classList.remove("hidden");
+          btnUsr.classList.add("flex");
+        } else {
+          btnUsr.classList.add("hidden");
+          btnUsr.classList.remove("flex");
+        }
+      }
+
+      function openUsuariosModal() {
+        const modal = document.getElementById("usuariosModal");
+        if (!modal) return;
+        resetFormUsuario();
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        loadUsuarios();
+      }
+
+      function closeUsuariosModal() {
+        const modal = document.getElementById("usuariosModal");
+        if (!modal) return;
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      function resetFormUsuario() {
+        document.getElementById("usrId").value = "";
+        document.getElementById("usrNombre").value = "";
+        document.getElementById("usrEmail").value = "";
+        document.getElementById("usrPassword").value = "";
+        document.getElementById("usrPassword").required = true;
+        document.getElementById("usrPassHint").innerText = "(mín. 8)";
+        document.getElementById("usrArea").value = "TODAS";
+        document.getElementById("usrActivo").checked = true;
+        document.getElementById("btnGuardarUsuario").innerText = "Crear Usuario";
+        if (cacheRoles.length > 0) {
+          document.getElementById("usrRol").value = cacheRoles[0].id_rol;
+        }
+      }
+
+      function editarUsuario(idUsuario) {
+        const u = cacheUsuarios.find((item) => Number(item.id_usuario) === Number(idUsuario));
+        if (!u) return;
+
+        document.getElementById("usrId").value = u.id_usuario;
+        document.getElementById("usrNombre").value = u.nombre_completo;
+        document.getElementById("usrEmail").value = u.email;
+        document.getElementById("usrPassword").value = "";
+        document.getElementById("usrPassword").required = false;
+        document.getElementById("usrPassHint").innerText = "(opcional)";
+        document.getElementById("usrRol").value = u.id_rol;
+        document.getElementById("usrArea").value = u.area_asignada;
+        document.getElementById("usrActivo").checked = Number(u.activo) === 1;
+        document.getElementById("btnGuardarUsuario").innerText = "Actualizar";
+      }
+
+      async function loadUsuarios() {
+        const tbody = document.getElementById("usuariosTableBody");
+        if (!tbody) return;
+        tbody.innerHTML = `<tr><td colspan="7" class="p-3 text-slate-500">Cargando usuarios...</td></tr>`;
+
+        const res = await fetch("../api/usuarios.php?action=list");
+        const data = await res.json();
+
+        if (!data.ok) {
+          tbody.innerHTML = `<tr><td colspan="7" class="p-3 text-rose-600">${escapeHtml(data.error || "Error al cargar usuarios.")}</td></tr>`;
+          return;
+        }
+
+        cacheRoles = data.roles || [];
+        cacheUsuarios = data.usuarios || [];
+
+        const selRol = document.getElementById("usrRol");
+        const rolActual = selRol.value;
+        selRol.innerHTML = cacheRoles
+          .map((r) => `<option value="${r.id_rol}">${escapeHtml(r.codigo_rol)} — ${escapeHtml(r.nombre_rol)}</option>`)
+          .join("");
+        if (rolActual) {
+          selRol.value = rolActual;
+        }
+
+        tbody.innerHTML = cacheUsuarios
+          .map((u) => {
+            const estadoBadge =
+              Number(u.activo) === 1
+                ? `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">Activo</span>`
+                : `<span class="bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-bold">Inactivo</span>`;
+
+            return `
+              <tr>
+                <td class="p-2 font-mono">${u.id_usuario}</td>
+                <td class="p-2 font-semibold text-slate-800">${escapeHtml(u.nombre_completo)}</td>
+                <td class="p-2 text-slate-600">${escapeHtml(u.email)}</td>
+                <td class="p-2 font-mono font-bold text-indigo-700">${escapeHtml(u.codigo_rol)}</td>
+                <td class="p-2">${escapeHtml(u.area_asignada)}</td>
+                <td class="p-2">${estadoBadge}</td>
+                <td class="p-2 text-right space-x-1 whitespace-nowrap">
+                  <button type="button" onclick="editarUsuario(${u.id_usuario})" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">Editar</button>
+                  <button type="button" onclick="eliminarUsuario(${u.id_usuario})" class="px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">Eliminar</button>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      async function saveUsuario(event) {
+        event.preventDefault();
+        const idUsuario = document.getElementById("usrId").value;
+        const payload = {
+          id_usuario: idUsuario ? Number(idUsuario) : undefined,
+          nombre_completo: document.getElementById("usrNombre").value.trim(),
+          email: document.getElementById("usrEmail").value.trim(),
+          password: document.getElementById("usrPassword").value,
+          id_rol: Number(document.getElementById("usrRol").value),
+          area_asignada: document.getElementById("usrArea").value,
+          activo: document.getElementById("usrActivo").checked ? 1 : 0,
+        };
+
+        const action = idUsuario ? "update" : "create";
+        const res = await fetch(`../api/usuarios.php?action=${action}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfToken,
+          },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        showToast(data.ok ? data.message : data.error);
+        if (data.ok) {
+          resetFormUsuario();
+          loadUsuarios();
+          loadOrders();
+        }
+      }
+
+      async function eliminarUsuario(idUsuario) {
+        if (!confirm("¿Seguro que deseas eliminar este usuario?")) return;
+        const res = await fetch("../api/usuarios.php?action=delete", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfToken,
+          },
+          body: JSON.stringify({ id_usuario: idUsuario }),
+        });
+        const data = await res.json();
+        showToast(data.ok ? data.message : data.error);
+        if (data.ok) {
+          loadUsuarios();
+          loadOrders();
+        }
+      }
 
       document.addEventListener("DOMContentLoaded", checkSession);
     </script>
+    <div
+      id="reposicionModal"
+      class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50"
+    >
+      <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full p-6 space-y-4">
+        <div class="flex items-center justify-between border-b pb-3">
+          <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+            <i class="fa-solid fa-boxes-stacked text-amber-600"></i>
+            <span>Alertas de Insumos y Reposición</span>
+          </h3>
+          <button
+            type="button"
+            onclick="closeReposicionModal()"
+            class="text-slate-400 hover:text-slate-700 text-lg leading-none"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div id="listaAlertasInsumos" class="space-y-2.5 max-h-96 overflow-y-auto text-xs">
+          <p class="text-slate-500">Cargando alertas...</p>
+        </div>
+      </div>
+    </div>
   </body>
+  <div
+      id="usuariosModal"
+      class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50"
+    >
+      <div class="bg-white rounded-2xl shadow-xl max-w-4xl w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between border-b pb-3">
+          <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+            <i class="fa-solid fa-users-gear text-indigo-600"></i>
+            <span>Administración de Usuarios y Roles</span>
+          </h3>
+          <button
+            type="button"
+            onclick="closeUsuariosModal()"
+            class="text-slate-400 hover:text-slate-700 text-lg leading-none"
+          >
+            &times;
+          </button>
+        </div>
+
+        <form id="formUsuario" onsubmit="saveUsuario(event)" class="grid grid-cols-1 md:grid-cols-6 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
+          <input type="hidden" id="usrId" value="" />
+
+          <div class="md:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">Nombre completo</label>
+            <input type="text" id="usrNombre" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" placeholder="Ej. Camila Soto" />
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">Correo electrónico</label>
+            <input type="email" id="usrEmail" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" placeholder="camila@kotoduo.cl" />
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">Contraseña <span id="usrPassHint" class="font-normal text-slate-400">(mín. 8)</span></label>
+            <input type="password" id="usrPassword" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" placeholder="••••••••" />
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">Rol</label>
+            <select id="usrRol" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"></select>
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">Área asignada</label>
+            <select id="usrArea" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
+              <option value="TODAS">TODAS</option>
+              <option value="SUBLIMACION">SUBLIMACION</option>
+              <option value="BORDADO">BORDADO</option>
+              <option value="LETREROS">LETREROS</option>
+              <option value="DISENO">DISENO</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-2 flex items-end gap-2">
+            <label class="inline-flex items-center gap-1.5 font-bold text-slate-700 pb-1.5">
+              <input type="checkbox" id="usrActivo" checked class="rounded" />
+              <span>Activo</span>
+            </label>
+            <button type="submit" id="btnGuardarUsuario" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 px-3 rounded-lg transition">
+              Guardar
+            </button>
+            <button type="button" onclick="resetFormUsuario()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-1.5 px-2.5 rounded-lg transition" title="Limpiar">
+              Limpiar
+            </button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b bg-slate-100 text-slate-600">
+                <th class="p-2">ID</th>
+                <th class="p-2">Nombre</th>
+                <th class="p-2">Correo</th>
+                <th class="p-2">Rol</th>
+                <th class="p-2">Área</th>
+                <th class="p-2">Estado</th>
+                <th class="p-2 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="usuariosTableBody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
 </html>
