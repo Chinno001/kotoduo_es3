@@ -321,6 +321,7 @@
             type="text"
             id="searchInput"
             onkeyup="loadOrders()"
+            onkeydown="if (event.key === 'Enter') { event.preventDefault(); loadOrders(); }"
             placeholder="Buscar por código OT, cliente o producto..."
             class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg"
           />
@@ -512,16 +513,16 @@
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1"
-                >Plantilla Ruta</label
+                >Plantilla Ruta *</label
               >
               <select
                 id="newOtPlantilla"
+                required
                 class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2.5"
               >
                 <option value="1">Ruta Sublimación</option>
                 <option value="2">Ruta Bordado</option>
                 <option value="3">Ruta Letreros</option>
-                <option value="">Sin Ruta (Contingencia)</option>
               </select>
             </div>
           </div>
@@ -695,7 +696,6 @@
           syncAdminUi();
         }
       }
-      
 
       async function handleLogin(e) {
         e.preventDefault();
@@ -717,15 +717,19 @@
         }
         currentUser = data.user;
         csrfToken = data.csrf_token;
+        syncAdminUi();
         onAuthenticated();
       }
 
       async function handleLogout() {
         await fetch("../api/auth.php?action=logout", { method: "POST" });
+        currentUser = null;
+        syncAdminUi();
         location.reload();
       }
 
       function onAuthenticated() {
+        syncAdminUi();
         document.getElementById("loginScreen").classList.add("hidden");
         document.getElementById("userInfoName").innerText =
           currentUser.nombre_completo;
@@ -807,9 +811,24 @@
             : '<option value="">Sin clientes registrados</option>';
         }
 
+        const termino = q.trim().toLowerCase();
+        const ordenesFiltradas = termino
+          ? (data.ordenes || []).filter((o) =>
+              [
+                o.codigo_ot,
+                o.cliente_nombre,
+                o.producto_descripcion,
+                o.area,
+                o.etapa_actual,
+              ]
+                .filter(Boolean)
+                .some((campo) => String(campo).toLowerCase().includes(termino)),
+            )
+          : data.ordenes || [];
+
         let entregadasOcultas = 0;
 
-        data.ordenes.forEach((o) => {
+        ordenesFiltradas.forEach((o) => {
           const esCompletada = o.estado_global === "COMPLETADO";
           const yaEntregada = Number(o.entregada) === 1;
 
@@ -836,15 +855,18 @@
         Object.keys(counts).forEach(
           (k) => (document.getElementById(`badge-${k}`).innerText = counts[k]),
         );
-        document.getElementById("cntActivas").innerText = data.ordenes.filter(
-          (o) => o.estado_global !== "COMPLETADO",
-        ).length;
-        document.getElementById("cntDiseno").innerText = data.ordenes.filter(
-          (o) => Number(o.diseno_aprobado) === 0,
-        ).length;
-        document.getElementById("cntDetenidas").innerText = data.ordenes.filter(
-          (o) => Number(o.detenido_24h) === 1 || Number(o.insumo_alerta) === 1,
-        ).length;
+        document.getElementById("cntActivas").innerText =
+          ordenesFiltradas.filter(
+            (o) => o.estado_global !== "COMPLETADO",
+          ).length;
+        document.getElementById("cntDiseno").innerText =
+          ordenesFiltradas.filter(
+            (o) => Number(o.diseno_aprobado) === 0,
+          ).length;
+        document.getElementById("cntDetenidas").innerText =
+          ordenesFiltradas.filter(
+            (o) => Number(o.detenido_24h) === 1 || Number(o.insumo_alerta) === 1,
+          ).length;
         document.getElementById("cntCompletadas").innerText = counts.COMPLETADO;
 
         // Bitácora
@@ -1315,8 +1337,7 @@
         </div>
       </div>
     </div>
-  </body>
-  <div
+    <div
       id="usuariosModal"
       class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50"
     >
@@ -1401,4 +1422,5 @@
         </div>
       </div>
     </div>
+  </body>
 </html>
